@@ -13,7 +13,7 @@ pub struct ArticleMeta {
 }
 
 /// 記事一覧を index.json から取得
-async fn fetch_article_list() -> Result<Vec<ArticleMeta>, String> {
+pub async fn fetch_article_list() -> Result<Vec<ArticleMeta>, String> {
     let resp = Request::get("/assets/articles/index.json")
         .send()
         .await
@@ -55,7 +55,7 @@ fn markdown_to_html(markdown: &str) -> String {
 }
 
 /// URLパスからスラッグを取得
-fn get_slug_from_path() -> Option<String> {
+pub fn get_slug_from_path() -> Option<String> {
     let pathname = window().location().pathname().unwrap_or_default();
     if pathname.starts_with("/blog/") {
         let slug = pathname.trim_start_matches("/blog/");
@@ -88,9 +88,9 @@ fn get_article_url(slug: &str) -> String {
 
 /// ブログ一覧コンポーネント
 #[component]
-pub fn Blog() -> impl IntoView {
-    let articles_resource = create_resource(|| (), |_| fetch_article_list());
-
+pub fn Blog(
+    articles_resource: Resource<bool, Option<Result<Vec<ArticleMeta>, String>>>,
+) -> impl IntoView {
     // モーダルの状態管理
     let (selected_article, set_selected_article) = create_signal::<Option<ArticleMeta>>(None);
     let (is_maximized, set_is_maximized) = create_signal(false);
@@ -101,7 +101,7 @@ pub fn Blog() -> impl IntoView {
     // 記事一覧ロード後に pending_slug の記事を自動で開く
     create_effect(move |_| {
         if let Some(slug) = pending_slug.get() {
-            if let Some(Ok(articles)) = articles_resource.get() {
+            if let Some(Some(Ok(articles))) = articles_resource.get() {
                 if let Some(article) = articles.iter().find(|a| a.slug == slug) {
                     set_selected_article.set(Some(article.clone()));
                 }
@@ -110,7 +110,7 @@ pub fn Blog() -> impl IntoView {
         }
     });
 
-    // ブラウザの戻る/進むボタンでモーダルの開閉を同期
+    // ブラウザの戻る/進むボタンでモーダルの開閉を同期（アンマウント時にクリーンアップ）
     {
         use wasm_bindgen::prelude::*;
         use wasm_bindgen::JsCast;
@@ -125,12 +125,17 @@ pub fn Blog() -> impl IntoView {
             }
         }) as Box<dyn FnMut()>);
 
-        // hashchange: set_hash() による変更を検知
         let _ = window().add_event_listener_with_callback(
             "popstate",
             on_nav.as_ref().unchecked_ref(),
         );
-        on_nav.forget();
+        on_cleanup(move || {
+            let _ = window().remove_event_listener_with_callback(
+                "popstate",
+                on_nav.as_ref().unchecked_ref(),
+            );
+            drop(on_nav);
+        });
     }
 
     let close_modal = move |_| {
@@ -147,7 +152,7 @@ pub fn Blog() -> impl IntoView {
         <div class="blog-container">
             <Suspense fallback=move || view! { <p class="blog-loading">"Loading articles..."</p> }>
                 {move || {
-                    articles_resource.get().map(|result| match result {
+                    articles_resource.get().flatten().map(|result| match result {
                         Ok(articles) => {
                             if articles.is_empty() {
                                 view! {
