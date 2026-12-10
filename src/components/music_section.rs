@@ -91,7 +91,7 @@ pub fn MusicSection(
                     music_resource.get().flatten().map(|result| match result {
                         Ok(data) => {
                             let period_label = format_period_label(data.period.as_deref());
-                            let user_url = format!("https://www.last.fm/user/{}", data.user);
+                            let user_url = format!("https://listenbrainz.org/user/{}/", data.user);
                             let user_label = format!("@{user}", user = data.user);
 
                             view! {
@@ -103,7 +103,7 @@ pub fn MusicSection(
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
-                                        {format!("Last.fm {}", user_label)}
+                                        {format!("ListenBrainz {}", user_label)}
                                     </a>
                                 </div>
 
@@ -254,7 +254,7 @@ mod tests {
                     "name": "Insomnia",
                     "artist": "清水 翔太",
                     "playcount": 1,
-                    "url": "https://www.last.fm/music/%E6%B8%85%E6%B0%B4+%E7%BF%94%E5%A4%AA/_/Insomnia",
+                    "url": "https://listenbrainz.org/release/348fafec-5cd2-4f36-86a7-cdbe9de87597/",
                     "artwork_url": "https://example.com/cover.jpg"
                 }
             ],
@@ -263,7 +263,7 @@ mod tests {
                     "rank": 1,
                     "name": "清水 翔太",
                     "playcount": 1,
-                    "url": "https://www.last.fm/music/%E6%B8%85%E6%B0%B4+%E7%BF%94%E5%A4%AA",
+                    "url": "https://listenbrainz.org/artist/9262c0e1-c37e-4b87-896f-f394e70515fa/",
                     "image_url": null
                 }
             ]

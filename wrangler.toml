@@ -21,4 +21,4 @@ tag = "v1"
 new_sqlite_classes = ["DailyVisitorCounter"]
 
 [vars]
-LASTFM_USER = "noharu0306"
+LISTENBRAINZ_USER = "noharu0306"

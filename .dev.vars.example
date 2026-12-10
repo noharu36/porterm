@@ -1,2 +1,2 @@
-LASTFM_API_KEY=your_lastfm_api_key_here
-LASTFM_USER=your_lastfm_username_here
+# ListenBrainz public profile username (no API key required)
+LISTENBRAINZ_USER=your_listenbrainz_username_here

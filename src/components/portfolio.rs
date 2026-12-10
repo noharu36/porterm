@@ -275,8 +275,8 @@ const HARUKUN_CHARS: &[CharDef] = &[
         title_prefix: "m",
         title_highlight: "U",
         title_suffix: "sic.",
-        subtitle: "Last.fm Top Tracks & Artists",
-        summary: "Last.fm の user.getTopTracks / user.getTopArtists と連携し、直近 7 日間の TOP5 を表示。",
+        subtitle: "ListenBrainz Top Tracks & Artists",
+        summary: "ListenBrainz と連携し、直近 7 日間の Top Tracks / Top Artists TOP5 を表示。",
         strokes: U1_STROKES,
     },
     CharDef {
